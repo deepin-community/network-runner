@@ -1,4 +1,12 @@
 #!/usr/bin/make -f
 
+export PYBUILD_NAME=network-runner
+
 %:
-	dh $@
+	dh ${@} --buildsystem=pybuild --with sphinxdoc
+
+override_dh_sphinxdoc:
+ifeq (,$(findstring nodoc, $(DEB_BUILD_OPTIONS)))
+	PYTHONPATH=src python3 -m sphinx -b html doc/source $(CURDIR)/debian/python-$(PYBUILD_NAME)-doc/usr/share/doc/python-$(PYBUILD_NAME)-doc/html
+	dh_sphinxdoc
+endif
